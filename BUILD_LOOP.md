@@ -92,6 +92,19 @@ Plataforma multi-clínica donde el equipo odontológico registra pacientes, adju
 - IDs `uuid` con `gen_random_uuid()`. Timestamps `timestamptz`.
 - Borrado **lógico** (`eliminado_en`) en todo lo clínico. Nunca `DELETE` físico de datos de pacientes.
 
+**Arquitectura y buenas prácticas (pedido explícito de Mathias, 2026-08-12):**
+- Separación de responsabilidades por capa, coherente con lo ya construido en F0-F2:
+  - `lib/validations/*`: schemas zod (dominio/reglas de forma), compartidos cliente/servidor.
+  - `lib/supabase/*`: acceso a datos (browser/server/admin), nunca lógica de negocio.
+  - `lib/clinica/*` (y equivalentes futuros como `lib/pacientes/*` si crece): lógica de dominio reutilizable (ej. `getMiembroActual()`, `esSoloLectura()`), no atada a una request de Next.
+  - `app/**/actions.ts`: casos de uso — orquestan validación + acceso a datos; sin lógica de UI.
+  - `components/`: solo presentación; sin queries directas a Supabase.
+- No repetir el patrón "resolver miembro actual" a mano: usar `getMiembroActual()` en todo código nuevo.
+- La lógica de negocio importante (guard de plan, permisos de admin) vive en la base de datos vía RLS/funciones `security definer`, no solo en TypeScript — el cliente nunca es la única línea de defensa.
+- Nombres de funciones/variables que reflejen intención de negocio (español, como el resto del dominio), no nombres técnicos genéricos.
+- Evitar duplicación: si una tercera feature necesita el mismo patrón, extraerlo a `lib/` en ese momento (no antes, no "por si acaso").
+- Mantener esto simple: no introducir capas de abstracción extra (repos genéricos, DI containers, etc.) que no aporten valor real en un proyecto de este tamaño — clean architecture aquí significa límites claros entre capas, no arquitectura hexagonal completa.
+
 ---
 
 ## 3. Modelo de datos (referencia — no crear todo de golpe)
