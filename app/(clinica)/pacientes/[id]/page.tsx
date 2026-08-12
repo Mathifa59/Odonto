@@ -14,6 +14,11 @@ import { docTipoLabels } from "@/lib/validations/paciente";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabsPaciente } from "./tabs";
+import { SubirImagenes } from "./subir-imagenes";
+import { GaleriaPaciente, type ImagenGaleria } from "./galeria-paciente";
+
+const BUCKET = "clinica-media";
+const URL_EXPIRACION_SEGUNDOS = 60;
 
 const CAMPOS_RESUMEN: Array<{
   campo:
@@ -109,11 +114,7 @@ export default async function FichaPacientePage({
       )}
 
       {activa === "imagenes" && (
-        <EmptyState
-          icon={Images}
-          title="Sin imágenes"
-          description="La subida de radiografías y fotos llega en F3."
-        />
+        <ImagenesTab pacienteId={id} clinicaId={clinica_id} />
       )}
 
       {activa === "tratamientos" && (
@@ -137,6 +138,55 @@ export default async function FichaPacientePage({
           icon={FileText}
           title="Sin recetas"
           description="La emisión de recetas llega en F6."
+        />
+      )}
+    </div>
+  );
+}
+
+async function ImagenesTab({
+  pacienteId,
+  clinicaId,
+}: {
+  pacienteId: string;
+  clinicaId: string;
+}) {
+  const { supabase } = await getMiembroActual();
+
+  const { data: filas } = await supabase
+    .from("imagenes")
+    .select("id, tipo, nombre, descripcion, storage_path, creada_en")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId)
+    .order("creada_en", { ascending: false });
+
+  const imagenes: ImagenGaleria[] = [];
+  for (const fila of filas ?? []) {
+    const { data: signed } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(fila.storage_path, URL_EXPIRACION_SEGUNDOS);
+    if (signed) {
+      imagenes.push({
+        id: fila.id,
+        tipo: fila.tipo as ImagenGaleria["tipo"],
+        nombre: fila.nombre,
+        descripcion: fila.descripcion,
+        url: signed.signedUrl,
+        creadaEn: fila.creada_en,
+      });
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SubirImagenes pacienteId={pacienteId} />
+      {imagenes.length > 0 ? (
+        <GaleriaPaciente imagenes={imagenes} />
+      ) : (
+        <EmptyState
+          icon={Images}
+          title="Sin imágenes"
+          description="Sube la primera radiografía, foto o documento del paciente."
         />
       )}
     </div>

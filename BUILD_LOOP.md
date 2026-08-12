@@ -171,10 +171,10 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F2.5** Edición, borrado lógico y trigger de auditoría.
 
 ### F3 — Imágenes y archivos
-- [ ] **F3.1** Bucket privado + policies de storage.
-- [ ] **F3.2** Subida múltiple con drag & drop, compresión de fotos en cliente, tipo (radiografía/foto/documento) y toggle `visible_paciente`.
-- [ ] **F3.3** Galería por paciente con visor a pantalla completa y comparación antes/después.
-- [ ] **F3.4** Descarga vía signed URL con expiración corta. **Verificar:** una URL de la clínica A no abre un archivo de la clínica B.
+- [x] **F3.1** Bucket privado + policies de storage.
+- [x] **F3.2** Subida múltiple con drag & drop, compresión de fotos en cliente, tipo (radiografía/foto/documento) y toggle `visible_paciente`.
+- [x] **F3.3** Galería por paciente con visor a pantalla completa y comparación antes/después.
+- [x] **F3.4** Descarga vía signed URL con expiración corta. **Verificar:** una URL de la clínica A no abre un archivo de la clínica B.
 
 ### F4 — Atenciones y tratamientos
 - [ ] **F4.1** Migración `tratamientos` + `atenciones` + RLS.
