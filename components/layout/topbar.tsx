@@ -2,6 +2,7 @@
 
 import { ChevronsUpDown, LogOut, Settings, User } from "lucide-react";
 
+import { cerrarSesion } from "@/app/(auth)/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,7 +64,7 @@ export function Topbar({
               Ajustes
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem variant="destructive" onClick={() => cerrarSesion()}>
               <LogOut />
               Cerrar sesión
             </DropdownMenuItem>
