@@ -177,10 +177,10 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F3.4** Descarga vía signed URL con expiración corta. **Verificar:** una URL de la clínica A no abre un archivo de la clínica B.
 
 ### F4 — Atenciones y tratamientos
-- [ ] **F4.1** Migración `tratamientos` + `atenciones` + RLS.
-- [ ] **F4.2** Registrar atención desde la ficha: motivo, diagnóstico, procedimiento, indicaciones, notas internas, adjuntar imágenes en el mismo formulario.
-- [ ] **F4.3** Plan de tratamiento: crear, asociar atenciones, avanzar estado y mostrar progreso (`3 de 6 sesiones`).
-- [ ] **F4.4** Línea de tiempo del caso, ordenada por fecha, con filtro por pieza dental.
+- [x] **F4.1** Migración `tratamientos` + `atenciones` + RLS.
+- [x] **F4.2** Registrar atención desde la ficha: motivo, diagnóstico, procedimiento, indicaciones, notas internas, adjuntar imágenes en el mismo formulario.
+- [x] **F4.3** Plan de tratamiento: crear, asociar atenciones, avanzar estado y mostrar progreso (`3 de 6 sesiones`).
+- [x] **F4.4** Línea de tiempo del caso, ordenada por fecha, con filtro por pieza dental.
 
 ### F5 — Agenda
 - [ ] **F5.1** Migración `citas` + `sedes` + restricción de solapamiento por odontólogo.

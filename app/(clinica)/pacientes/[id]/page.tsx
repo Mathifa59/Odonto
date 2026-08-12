@@ -6,6 +6,7 @@ import {
   FileText,
   Images,
   Pencil,
+  Plus,
   Stethoscope,
 } from "lucide-react";
 
@@ -16,6 +17,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { TabsPaciente } from "./tabs";
 import { SubirImagenes } from "./subir-imagenes";
 import { GaleriaPaciente, type ImagenGaleria } from "./galeria-paciente";
+import { TratamientoCard, type TratamientoResumen } from "./tratamiento-card";
+import { FiltroPieza } from "./filtro-pieza";
 
 const BUCKET = "clinica-media";
 const URL_EXPIRACION_SEGUNDOS = 60;
@@ -43,10 +46,10 @@ export default async function FichaPacientePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; pieza?: string }>;
 }) {
   const { id } = await params;
-  const { tab } = await searchParams;
+  const { tab, pieza } = await searchParams;
   const activa = tab ?? "resumen";
   const { clinica_id, supabase } = await getMiembroActual();
 
@@ -106,11 +109,7 @@ export default async function FichaPacientePage({
       )}
 
       {activa === "atenciones" && (
-        <EmptyState
-          icon={Stethoscope}
-          title="Sin atenciones registradas"
-          description="El registro de atenciones y el plan de tratamiento llegan en F4."
-        />
+        <AtencionesTab pacienteId={id} clinicaId={clinica_id} pieza={pieza} />
       )}
 
       {activa === "imagenes" && (
@@ -118,11 +117,7 @@ export default async function FichaPacientePage({
       )}
 
       {activa === "tratamientos" && (
-        <EmptyState
-          icon={Stethoscope}
-          title="Sin tratamientos"
-          description="El plan de tratamiento llega en F4."
-        />
+        <TratamientosTab pacienteId={id} clinicaId={clinica_id} />
       )}
 
       {activa === "citas" && (
@@ -187,6 +182,191 @@ async function ImagenesTab({
           icon={Images}
           title="Sin imágenes"
           description="Sube la primera radiografía, foto o documento del paciente."
+        />
+      )}
+    </div>
+  );
+}
+
+async function AtencionesTab({
+  pacienteId,
+  clinicaId,
+  pieza,
+}: {
+  pacienteId: string;
+  clinicaId: string;
+  pieza?: string;
+}) {
+  const { supabase } = await getMiembroActual();
+
+  const { data: tratamientos } = await supabase
+    .from("tratamientos")
+    .select("id, titulo, pieza_dental")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId);
+
+  const piezas = Array.from(
+    new Set((tratamientos ?? []).map((t) => t.pieza_dental).filter(Boolean))
+  ) as string[];
+
+  let query = supabase
+    .from("atenciones")
+    .select("id, fecha, motivo, diagnostico, procedimiento, tratamiento_id")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId)
+    .order("fecha", { ascending: false });
+
+  if (pieza) {
+    const idsConPieza = (tratamientos ?? [])
+      .filter((t) => t.pieza_dental === pieza)
+      .map((t) => t.id);
+    query = query.in("tratamiento_id", idsConPieza.length > 0 ? idsConPieza : [""]);
+  }
+
+  const { data: atenciones } = await query;
+  const tratamientosPorId = new Map((tratamientos ?? []).map((t) => [t.id, t]));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
+        {piezas.length > 0 ? (
+          <FiltroPieza piezas={piezas} piezaActual={pieza} />
+        ) : (
+          <div />
+        )}
+        <Button asChild size="sm">
+          <Link href={`/pacientes/${pacienteId}/atenciones/nueva`}>
+            <Plus />
+            Nueva atención
+          </Link>
+        </Button>
+      </div>
+
+      {atenciones && atenciones.length > 0 ? (
+        <ol className="flex flex-col gap-3">
+          {atenciones.map((a) => {
+            const tratamiento = a.tratamiento_id
+              ? tratamientosPorId.get(a.tratamiento_id)
+              : null;
+            return (
+              <li key={a.id} className="rounded-lg border p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium">
+                    {new Date(a.fecha).toLocaleDateString("es-PE", {
+                      dateStyle: "long",
+                    })}
+                  </p>
+                  {tratamiento && (
+                    <span className="bg-muted rounded px-2 py-0.5 text-xs">
+                      {tratamiento.titulo}
+                      {tratamiento.pieza_dental && ` · Pieza ${tratamiento.pieza_dental}`}
+                    </span>
+                  )}
+                </div>
+                {a.motivo && <p className="mt-1 text-sm">{a.motivo}</p>}
+                {a.diagnostico && (
+                  <p className="text-muted-foreground text-sm">
+                    <strong>Diagnóstico:</strong> {a.diagnostico}
+                  </p>
+                )}
+                {a.procedimiento && (
+                  <p className="text-muted-foreground text-sm">
+                    <strong>Procedimiento:</strong> {a.procedimiento}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <EmptyState
+          icon={Stethoscope}
+          title={pieza ? "Sin atenciones para esta pieza" : "Sin atenciones registradas"}
+          description="Registra la primera atención de este paciente."
+          action={
+            <Button asChild size="sm">
+              <Link href={`/pacientes/${pacienteId}/atenciones/nueva`}>
+                Nueva atención
+              </Link>
+            </Button>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+async function TratamientosTab({
+  pacienteId,
+  clinicaId,
+}: {
+  pacienteId: string;
+  clinicaId: string;
+}) {
+  const { supabase } = await getMiembroActual();
+
+  const { data: tratamientos } = await supabase
+    .from("tratamientos")
+    .select("id, titulo, descripcion, pieza_dental, estado, sesiones_planeadas")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId)
+    .order("creado_en", { ascending: false });
+
+  const { data: atenciones } = await supabase
+    .from("atenciones")
+    .select("tratamiento_id")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId)
+    .not("tratamiento_id", "is", null);
+
+  const conteoPorTratamiento = new Map<string, number>();
+  for (const a of atenciones ?? []) {
+    if (!a.tratamiento_id) continue;
+    conteoPorTratamiento.set(
+      a.tratamiento_id,
+      (conteoPorTratamiento.get(a.tratamiento_id) ?? 0) + 1
+    );
+  }
+
+  const resumenes: TratamientoResumen[] = (tratamientos ?? []).map((t) => ({
+    id: t.id,
+    titulo: t.titulo,
+    descripcion: t.descripcion,
+    piezaDental: t.pieza_dental,
+    estado: t.estado,
+    sesionesPlaneadas: t.sesiones_planeadas,
+    atencionesRegistradas: conteoPorTratamiento.get(t.id) ?? 0,
+  }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <Button asChild size="sm">
+          <Link href={`/pacientes/${pacienteId}/tratamientos/nuevo`}>
+            <Plus />
+            Nuevo tratamiento
+          </Link>
+        </Button>
+      </div>
+
+      {resumenes.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {resumenes.map((t) => (
+            <TratamientoCard key={t.id} tratamiento={t} pacienteId={pacienteId} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={Stethoscope}
+          title="Sin tratamientos"
+          description="Crea el primer plan de tratamiento de este paciente."
+          action={
+            <Button asChild size="sm">
+              <Link href={`/pacientes/${pacienteId}/tratamientos/nuevo`}>
+                Nuevo tratamiento
+              </Link>
+            </Button>
+          }
         />
       )}
     </div>

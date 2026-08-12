@@ -1,48 +1,28 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
-import imageCompression from "browser-image-compression";
-import { Upload, X } from "lucide-react";
+import { useActionState, useState, useTransition } from "react";
+import { X } from "lucide-react";
 
 import { subirImagenes, type SubirImagenState } from "./imagenes-actions";
+import { comprimirSiEsImagen } from "@/lib/imagenes/comprimir";
 import { tipoImagen, tipoImagenLabels } from "@/lib/validations/imagen";
 import { Button } from "@/components/ui/button";
+import { FileDropzone } from "@/components/ui/file-dropzone";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 const initialState: SubirImagenState = {};
 
-async function comprimirSiEsImagen(archivo: File): Promise<File> {
-  if (!archivo.type.startsWith("image/")) return archivo;
-  try {
-    const comprimido = await imageCompression(archivo, {
-      maxSizeMB: 1.5,
-      maxWidthOrHeight: 2000,
-      useWebWorker: true,
-    });
-    // browser-image-compression no siempre preserva el nombre original
-    // del archivo; sin esto, el servidor guarda "blob" como nombre.
-    return new File([comprimido], archivo.name, {
-      type: comprimido.type || archivo.type,
-    });
-  } catch {
-    return archivo;
-  }
-}
-
 export function SubirImagenes({ pacienteId }: { pacienteId: string }) {
   const [state, formAction, pending] = useActionState(subirImagenes, initialState);
   const [, startTransition] = useTransition();
   const [archivos, setArchivos] = useState<File[]>([]);
-  const [arrastrando, setArrastrando] = useState(false);
   const [comprimiendo, setComprimiendo] = useState(false);
   const [tipo, setTipo] = useState<string>("foto");
   const [visiblePaciente, setVisiblePaciente] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  function agregarArchivos(lista: FileList | null) {
-    if (!lista) return;
-    setArchivos((prev) => [...prev, ...Array.from(lista)]);
+  function agregarArchivos(nuevos: File[]) {
+    setArchivos((prev) => [...prev, ...nuevos]);
   }
 
   function quitarArchivo(index: number) {
@@ -69,42 +49,7 @@ export function SubirImagenes({ pacienteId }: { pacienteId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        className={cn(
-          "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 text-center transition-colors",
-          arrastrando ? "border-primary bg-accent/50" : "border-muted-foreground/25"
-        )}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setArrastrando(true);
-        }}
-        onDragLeave={() => setArrastrando(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setArrastrando(false);
-          agregarArchivos(e.dataTransfer.files);
-        }}
-      >
-        <Upload className="text-muted-foreground size-8" />
-        <p className="text-sm">
-          Arrastra archivos aquí o{" "}
-          <button
-            type="button"
-            className="text-primary underline"
-            onClick={() => inputRef.current?.click()}
-          >
-            elige archivos
-          </button>
-        </p>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept="image/*,application/pdf"
-          className="hidden"
-          onChange={(e) => agregarArchivos(e.target.files)}
-        />
-      </div>
+      <FileDropzone onFilesAdded={agregarArchivos} />
 
       {archivos.length > 0 && (
         <ul className="flex flex-col gap-1">
