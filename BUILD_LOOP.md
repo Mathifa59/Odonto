@@ -140,9 +140,9 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 
 ### F0 — Cimientos
 - [x] **F0.1** Inicializar Next.js + TS estricto + Tailwind + shadcn/ui. Estructura `app/(auth)`, `app/(clinica)`, `app/(paciente)`, `lib/`, `components/`, `supabase/`. Scripts `dev/build/typecheck/lint`. **Verificar:** `pnpm build` en verde.
-- [ ] **F0.2** Conectar Supabase local (`supabase init`, `supabase start`), clientes `lib/supabase/{client,server,admin}.ts`, `.env.example`. **Verificar:** una page server-side lee `select 1`.
-- [ ] **F0.3** Migración base: extensiones, `clinicas`, `miembros`, función `clinicas_del_usuario()`, RLS activada en ambas. **Verificar:** test que un usuario sin membresía no ve ninguna clínica.
-- [ ] **F0.4** Layout base: sidebar, topbar con selector de clínica, tema, estados vacíos y de error reutilizables.
+- [x] **F0.2** Conectar Supabase local (`supabase init`, `supabase start`), clientes `lib/supabase/{client,server,admin}.ts`, `.env.example`. **Verificar:** una page server-side lee `select 1`.
+- [x] **F0.3** Migración base: extensiones, `clinicas`, `miembros`, función `clinicas_del_usuario()`, RLS activada en ambas. **Verificar:** test que un usuario sin membresía no ve ninguna clínica.
+- [x] **F0.4** Layout base: sidebar, topbar con selector de clínica, tema, estados vacíos y de error reutilizables.
 
 ### F1 — Identidad y tenant
 - [ ] **F1.1** Auth con Supabase (email + password y magic link). Páginas login, registro, recuperar clave. Middleware que protege `(clinica)` y `(paciente)`.
