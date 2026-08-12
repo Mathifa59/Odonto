@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
+import { esSoloLectura } from "@/lib/clinica/plan";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { invitarMiembroSchema } from "@/lib/validations/equipo";
@@ -26,7 +27,7 @@ async function requireAdmin() {
 
   const { data: miembro } = await supabase
     .from("miembros")
-    .select("clinica_id, rol")
+    .select("clinica_id, rol, clinicas(estado, plan, trial_termina)")
     .eq("user_id", user.id)
     .eq("activo", true)
     .maybeSingle();
@@ -35,7 +36,15 @@ async function requireAdmin() {
     return { error: "Solo un administrador puede gestionar el equipo." as const };
   }
 
-  return { clinicaId: miembro.clinica_id as string, userId: user.id };
+  return {
+    clinicaId: miembro.clinica_id as string,
+    userId: user.id,
+    clinica: miembro.clinicas as unknown as {
+      estado: string;
+      plan: string;
+      trial_termina: string;
+    },
+  };
 }
 
 export async function invitarMiembro(
@@ -53,6 +62,11 @@ export async function invitarMiembro(
 
   const admin = await requireAdmin();
   if ("error" in admin) return { error: admin.error };
+  if (esSoloLectura(admin.clinica)) {
+    return {
+      error: "La clínica está en modo solo lectura. Activa un plan para invitar miembros.",
+    };
+  }
 
   const adminClient = createAdminClient();
   const { data: invitado, error: inviteError } =

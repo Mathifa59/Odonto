@@ -148,7 +148,7 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F1.1** Auth con Supabase (email + password y magic link). Páginas login, registro, recuperar clave. Middleware que protege `(clinica)` y `(paciente)`.
 - [x] **F1.2** Onboarding: crear clínica (nombre, RUC, sede principal), asigna al creador como `admin` y setea `trial_inicia`/`trial_termina` = +14 días.
 - [x] **F1.3** Invitación de miembros por email con rol. Pantalla de gestión de equipo (activar/desactivar).
-- [ ] **F1.4** Guard de plan: banner con días restantes de prueba; al vencer, la clínica pasa a **solo lectura** (nunca se bloquea el acceso a los datos ya cargados).
+- [x] **F1.4** Guard de plan: banner con días restantes de prueba; al vencer, la clínica pasa a **solo lectura** (nunca se bloquea el acceso a los datos ya cargados).
 
 ### F2 — Pacientes (el corazón)
 - [ ] **F2.1** Migración `pacientes` + RLS + índices (`clinica_id`, `doc_numero`, búsqueda por nombre con `pg_trgm`).
