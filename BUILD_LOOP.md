@@ -183,10 +183,10 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F4.4** Línea de tiempo del caso, ordenada por fecha, con filtro por pieza dental.
 
 ### F5 — Agenda
-- [ ] **F5.1** Migración `citas` + `sedes` + restricción de solapamiento por odontólogo.
-- [ ] **F5.2** Vista de agenda día/semana por odontólogo, crear/mover/cancelar cita.
-- [ ] **F5.3** Estados de cita y conversión de cita → atención en un clic.
-- [ ] **F5.4** Realtime: la agenda se actualiza sin recargar cuando recepción agenda algo.
+- [x] **F5.1** Migración `citas` + `sedes` + restricción de solapamiento por odontólogo.
+- [x] **F5.2** Vista de agenda día/semana por odontólogo, crear/mover/cancelar cita.
+- [x] **F5.3** Estados de cita y conversión de cita → atención en un clic.
+- [x] **F5.4** Realtime: la agenda se actualiza sin recargar cuando recepción agenda algo.
 
 ### F6 — Recetas
 - [ ] **F6.1** Migración `recetas` + `receta_items`.
