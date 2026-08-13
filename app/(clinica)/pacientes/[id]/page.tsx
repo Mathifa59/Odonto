@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { getMiembroActual } from "@/lib/clinica/contexto";
+import { formatoFechaLarga } from "@/lib/fecha";
 import { docTipoLabels } from "@/lib/validations/paciente";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -129,11 +130,7 @@ export default async function FichaPacientePage({
       )}
 
       {activa === "recetas" && (
-        <EmptyState
-          icon={FileText}
-          title="Sin recetas"
-          description="La emisión de recetas llega en F6."
-        />
+        <RecetasTab pacienteId={id} clinicaId={clinica_id} />
       )}
     </div>
   );
@@ -274,6 +271,12 @@ async function AtencionesTab({
                     <strong>Procedimiento:</strong> {a.procedimiento}
                   </p>
                 )}
+                <Link
+                  href={`/pacientes/${pacienteId}/recetas/nueva?atencion=${a.id}`}
+                  className="text-primary mt-2 inline-block text-sm hover:underline"
+                >
+                  Emitir receta desde esta atención
+                </Link>
               </li>
             );
           })}
@@ -290,6 +293,69 @@ async function AtencionesTab({
               </Link>
             </Button>
           }
+        />
+      )}
+    </div>
+  );
+}
+
+async function RecetasTab({
+  pacienteId,
+  clinicaId,
+}: {
+  pacienteId: string;
+  clinicaId: string;
+}) {
+  const { supabase } = await getMiembroActual();
+
+  const { data: recetas } = await supabase
+    .from("recetas")
+    .select("id, fecha, indicaciones, pdf_path, receta_items(medicamento)")
+    .eq("paciente_id", pacienteId)
+    .eq("clinica_id", clinicaId)
+    .order("fecha", { ascending: false });
+
+  const conUrl = await Promise.all(
+    (recetas ?? []).map(async (r) => {
+      let url: string | null = null;
+      if (r.pdf_path) {
+        const { data: signed } = await supabase.storage
+          .from(BUCKET)
+          .createSignedUrl(r.pdf_path, URL_EXPIRACION_SEGUNDOS, {
+            download: `receta-${r.id}.pdf`,
+          });
+        url = signed?.signedUrl ?? null;
+      }
+      const items = (r.receta_items as unknown as Array<{ medicamento: string }>) ?? [];
+      return { ...r, url, items };
+    })
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {conUrl.length > 0 ? (
+        <ol className="flex flex-col gap-3">
+          {conUrl.map((r) => (
+            <li key={r.id} className="rounded-lg border p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium">{formatoFechaLarga(r.fecha)}</p>
+                {r.url && (
+                  <a href={r.url} className="text-primary text-sm hover:underline">
+                    Descargar PDF
+                  </a>
+                )}
+              </div>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {r.items.map((i) => i.medicamento).join(", ")}
+              </p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <EmptyState
+          icon={FileText}
+          title="Sin recetas"
+          description="Emite una receta desde una atención registrada."
         />
       )}
     </div>

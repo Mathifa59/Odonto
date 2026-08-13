@@ -189,9 +189,9 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F5.4** Realtime: la agenda se actualiza sin recargar cuando recepción agenda algo.
 
 ### F6 — Recetas
-- [ ] **F6.1** Migración `recetas` + `receta_items`.
-- [ ] **F6.2** Emisión de receta desde una atención, con medicamentos frecuentes guardados por clínica.
-- [ ] **F6.3** Generación de PDF con membrete de la clínica y datos del odontólogo; se guarda en storage y queda visible para el paciente.
+- [x] **F6.1** Migración `recetas` + `receta_items`.
+- [x] **F6.2** Emisión de receta desde una atención, con medicamentos frecuentes guardados por clínica.
+- [x] **F6.3** Generación de PDF con membrete de la clínica y datos del odontólogo; se guarda en storage y queda visible para el paciente.
 
 ### F7 — Portal del paciente
 - [ ] **F7.1** Vincular paciente ↔ usuario: la clínica envía invitación al email/teléfono del paciente; al aceptar se setea `pacientes.user_id`.
