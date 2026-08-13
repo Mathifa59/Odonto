@@ -26,7 +26,17 @@ export default async function ClinicaLayout({
     .limit(1)
     .maybeSingle();
 
-  if (!miembro) redirect("/onboarding");
+  if (!miembro) {
+    // No es miembro de ninguna clinica. Antes de mandarlo a crear una
+    // (onboarding), ver si en realidad es un paciente con acceso al
+    // portal — si no, recien ahi es candidato a crear su propia clinica.
+    const { data: paciente } = await supabase
+      .from("pacientes_portal")
+      .select("id")
+      .limit(1)
+      .maybeSingle();
+    redirect(paciente ? "/portal" : "/onboarding");
+  }
 
   const clinica = miembro.clinicas as unknown as InfoPlanClinica & {
     nombre: string;

@@ -20,6 +20,7 @@ import { SubirImagenes } from "./subir-imagenes";
 import { GaleriaPaciente, type ImagenGaleria } from "./galeria-paciente";
 import { TratamientoCard, type TratamientoResumen } from "./tratamiento-card";
 import { FiltroPieza } from "./filtro-pieza";
+import { VincularPortal } from "./vincular-portal";
 
 const BUCKET = "clinica-media";
 const URL_EXPIRACION_SEGUNDOS = 60;
@@ -97,16 +98,23 @@ export default async function FichaPacientePage({
       <TabsPaciente pacienteId={id} activa={activa} />
 
       {activa === "resumen" && (
-        <dl className="grid gap-4 sm:grid-cols-2">
-          {CAMPOS_RESUMEN.map(({ campo, label }) => (
-            <div key={campo}>
-              <dt className="text-muted-foreground text-xs">{label}</dt>
-              <dd className="text-sm">
-                {(paciente[campo] as string | null) ?? "—"}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="flex flex-col gap-6">
+          <dl className="grid gap-4 sm:grid-cols-2">
+            {CAMPOS_RESUMEN.map(({ campo, label }) => (
+              <div key={campo}>
+                <dt className="text-muted-foreground text-xs">{label}</dt>
+                <dd className="text-sm">
+                  {(paciente[campo] as string | null) ?? "—"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <VincularPortal
+            pacienteId={id}
+            tieneAcceso={!!paciente.user_id}
+            tieneCorreo={!!paciente.email}
+          />
+        </div>
       )}
 
       {activa === "atenciones" && (

@@ -194,10 +194,10 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F6.3** Generación de PDF con membrete de la clínica y datos del odontólogo; se guarda en storage y queda visible para el paciente.
 
 ### F7 — Portal del paciente
-- [ ] **F7.1** Vincular paciente ↔ usuario: la clínica envía invitación al email/teléfono del paciente; al aceptar se setea `pacientes.user_id`.
-- [ ] **F7.2** Layout `(paciente)` separado, mobile-first.
-- [ ] **F7.3** Vistas: mi tratamiento (progreso), mis próximas citas, mis atenciones (solo `visible_paciente`), mis imágenes, mis recetas descargables.
-- [ ] **F7.4** **Test de fuga de datos**: un paciente autenticado no puede leer notas internas, ni datos de otro paciente, ni de otra clínica. Cubrir con tests de policies. Esta tarea **no se marca sin tests pasando**.
+- [x] **F7.1** Vincular paciente ↔ usuario: la clínica envía invitación al email/teléfono del paciente; al aceptar se setea `pacientes.user_id`.
+- [x] **F7.2** Layout `(paciente)` separado, mobile-first.
+- [x] **F7.3** Vistas: mi tratamiento (progreso), mis próximas citas, mis atenciones (solo `visible_paciente`), mis imágenes, mis recetas descargables.
+- [x] **F7.4** **Test de fuga de datos**: un paciente autenticado no puede leer notas internas, ni datos de otro paciente, ni de otra clínica. Cubrir con tests de policies. Esta tarea **no se marca sin tests pasando**.
 
 ### F8 — Panel y cierre
 - [ ] **F8.1** Dashboard de clínica: citas de hoy, pacientes nuevos del mes, tratamientos en curso, inasistencias.
