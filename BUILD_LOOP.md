@@ -200,10 +200,10 @@ auditoria         id, clinica_id, user_id, tabla, registro_id, accion, datos_ant
 - [x] **F7.4** **Test de fuga de datos**: un paciente autenticado no puede leer notas internas, ni datos de otro paciente, ni de otra clínica. Cubrir con tests de policies. Esta tarea **no se marca sin tests pasando**.
 
 ### F8 — Panel y cierre
-- [ ] **F8.1** Dashboard de clínica: citas de hoy, pacientes nuevos del mes, tratamientos en curso, inasistencias.
-- [ ] **F8.2** Ajustes de clínica: logo, datos de membrete, horarios, servicios frecuentes.
-- [ ] **F8.3** Exportación de datos de la clínica (CSV + archivos) — necesaria para cumplir la promesa comercial de "los datos son suyos".
-- [ ] **F8.4** Seed de demo (`pnpm seed:demo`): una clínica ficticia con 8 pacientes, atenciones, imágenes y citas, para la reunión de venta.
+- [x] **F8.1** Dashboard de clínica: citas de hoy, pacientes nuevos del mes, tratamientos en curso, inasistencias.
+- [x] **F8.2** Ajustes de clínica: logo, datos de membrete, horarios, servicios frecuentes.
+- [x] **F8.3** Exportación de datos de la clínica (CSV + archivos) — necesaria para cumplir la promesa comercial de "los datos son suyos".
+- [x] **F8.4** Seed de demo (`pnpm seed:demo`): una clínica ficticia con 8 pacientes, atenciones, imágenes y citas, para la reunión de venta.
 
 ### F9 — Producción ⛔ PARADA OBLIGATORIA: detenerse aquí y avisar a Mathias
 
